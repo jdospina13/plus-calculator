@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f5eff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Plus calculator</title>
+<style>
+/* Layout: display on top, keypad below, one phone-width column */
+:root{--bg:#eef1f6;--fg:#142033;--key:#fff;--accent:#1f5eff;--on:#fff;--muted:#56647a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1520;--fg:#eef2fa;--key:#1c2535;--accent:#6f98ff;--on:#08101f;--muted:#9aa8c0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1520;--fg:#eef2fa;--key:#1c2535;--accent:#6f98ff;--on:#08101f;--muted:#9aa8c0;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif}
+main{max-width:380px;margin:auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:18px;margin:0 0 12px}
+.screen{text-align:right;background:var(--key);border-radius:14px;padding:16px;margin-bottom:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#sum{color:var(--muted);min-height:1.4em;font-size:18px}
+#out{font-size:44px;font-weight:600}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+button{font:600 26px system-ui,sans-serif;min-height:68px;border:0;border-radius:14px;background:var(--key);color:var(--fg);touch-action:manipulation}
+button.op{background:var(--accent);color:var(--on)}
+button:active{filter:brightness(.85)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wide{grid-column:span 3}
+body{margin:0;min-height:100vh}
+*{box-sizing:border-box}
+</style>
+</head>
+<body>
+<main>
+<h1>Plus calculator</h1>
+<div class="screen" aria-live="polite"><div id="sum"></div><div id="out">0</div></div>
+<div class="keys" id="keys">
+<button>7</button><button>8</button><button>9</button>
+<button>4</button><button>5</button><button>6</button>
+<button>1</button><button>2</button><button>3</button>
+<button data-k="C">C</button><button>0</button><button class="op" data-k="+">+</button>
+<button class="op wide" data-k="=">=</button>
+</div>
+</main>
+<script>
+let terms=[],cur="",done=false;
+const $=id=>document.getElementById(id);
+const total=a=>a.reduce((s,n)=>s+BigInt(n),0n).toString();
+$("keys").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const k=b.dataset.k||b.textContent;
+  if(k==="C"){terms=[];cur="";done=false;$("sum").textContent="";$("out").textContent="0";return}
+  if(k==="+"){
+    if(done){terms=[];done=false}
+    if(cur!==""){terms.push(cur);cur=""}
+    if(!terms.length)terms=["0"];
+    $("sum").textContent=terms.join(" + ")+" +";$("out").textContent=total(terms);return}
+  if(k==="="){
+    if(done||(!terms.length&&cur===""))return;
+    if(cur!==""){terms.push(cur)}
+    const t=total(terms);$("sum").textContent=terms.join(" + ")+" =";$("out").textContent=t;
+    terms=[];cur=t;done=true;return}
+  if(done){cur="";done=false;$("sum").textContent=""}
+  if(cur.length<15){cur=cur==="0"?k:cur+k;$("out").textContent=cur}
+});
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
